@@ -17,5 +17,12 @@ public record PeticionRegistrarMovimientoManual(
         CanalMovimiento canal,
         @Size(max = 100, message = "La referencia no puede superar los 100 caracteres")
         String referencia,
-        LocalDate fechaMovimiento) {
+        LocalDate fechaMovimiento,
+        @Size(max = 20, message = "El número de operación no puede superar los 20 caracteres")
+        String numeroOperacion) {
+
+    public PeticionRegistrarMovimientoManual(ConceptoMovimiento concepto, BigDecimal monto, CanalMovimiento canal, String referencia,
+            LocalDate fechaMovimiento) {
+        this(concepto, monto, canal, referencia, fechaMovimiento, null);
+    }
 }

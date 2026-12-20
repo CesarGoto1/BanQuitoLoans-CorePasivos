@@ -184,8 +184,14 @@ public class CuentaServiceImpl implements CuentaService, GestionCuentaService {
     public RespuestaMovimiento registrarMovimientoManual(String numeroCuenta,
                                                          PeticionRegistrarMovimientoManual peticion,
                                                          String usuario) {
-        if (peticion.concepto() != ConceptoMovimiento.DEPOSITO && peticion.concepto() != ConceptoMovimiento.RETIRO) {
-            throw new OperacionCuentaInvalidaException("Solo se permiten movimientos manuales de DEPOSITO o RETIRO.");
+        boolean pagoCuota = peticion.concepto() == ConceptoMovimiento.COBRO_CUOTA;
+        if (peticion.concepto() != ConceptoMovimiento.DEPOSITO && peticion.concepto() != ConceptoMovimiento.RETIRO && !pagoCuota) {
+            throw new OperacionCuentaInvalidaException("Solo se permiten movimientos manuales de DEPOSITO, RETIRO o COBRO_CUOTA.");
+        }
+        String numeroOperacion = normalizarTexto(peticion.numeroOperacion());
+        if (pagoCuota && (numeroOperacion == null || peticion.canal() == CanalMovimiento.DEBITO_AUTOMATICO)) {
+            throw new OperacionCuentaInvalidaException(
+                    "El pago de cuota necesita el número de operación y un canal de ventanilla, banca web o transferencia.");
         }
         BigDecimal monto = validarYNormalizarMonto(peticion.monto());
         Cuenta cuenta = buscarCuentaPorNumeroParaActualizacion(numeroCuenta);
@@ -202,7 +208,7 @@ public class CuentaServiceImpl implements CuentaService, GestionCuentaService {
                 tipoMovimiento,
                 peticion.concepto(),
                 monto,
-                null,
+                pagoCuota ? numeroOperacion : null,
                 canal,
                 normalizarTexto(peticion.referencia()),
                 fechaMovimiento,
