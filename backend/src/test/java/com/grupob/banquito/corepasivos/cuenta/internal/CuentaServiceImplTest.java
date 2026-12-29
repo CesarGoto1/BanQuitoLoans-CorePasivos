@@ -84,6 +84,38 @@ class CuentaServiceImplTest {
     }
 
     @Test
+    void cuentaPrincipalEsLaDeAhorrosActivaMasAntigua() {
+        Cliente cliente = cliente(1, CEDULA);
+        Cuenta corriente = cuenta(10, cliente, "1002003005", new BigDecimal("500.00"), EstadoCuenta.ACTIVA);
+        corriente.setTipoCuenta(TipoCuenta.CORRIENTE);
+        corriente.setFechaApertura(FECHA.minusYears(5));
+        Cuenta ahorrosReciente = cuenta(11, cliente, "1002003002", new BigDecimal("100.00"), EstadoCuenta.ACTIVA);
+        ahorrosReciente.setFechaApertura(FECHA.minusMonths(2));
+        Cuenta ahorrosAntigua = cuenta(12, cliente, "1002003001", new BigDecimal("500.00"), EstadoCuenta.ACTIVA);
+        ahorrosAntigua.setFechaApertura(FECHA.minusYears(2));
+        when(clienteRepository.findByCedulaCliente(CEDULA)).thenReturn(Optional.of(cliente));
+        when(cuentaRepository.findByClienteIdClienteAndEstadoCuentaOrderByIdCuentaAsc(1, EstadoCuenta.ACTIVA))
+                .thenReturn(List.of(corriente, ahorrosReciente, ahorrosAntigua));
+
+        assertThat(cuentaService.obtenerCuentaPrincipal(CEDULA).numeroCuenta()).isEqualTo("1002003001");
+    }
+
+    @Test
+    void cuentaPrincipalUsaCorrienteSiNoHayAhorrosYFallaSinCuentasActivas() {
+        Cliente cliente = cliente(1, CEDULA);
+        Cuenta corriente = cuenta(10, cliente, "1002003005", new BigDecimal("500.00"), EstadoCuenta.ACTIVA);
+        corriente.setTipoCuenta(TipoCuenta.CORRIENTE);
+        when(clienteRepository.findByCedulaCliente(CEDULA)).thenReturn(Optional.of(cliente));
+        when(cuentaRepository.findByClienteIdClienteAndEstadoCuentaOrderByIdCuentaAsc(1, EstadoCuenta.ACTIVA))
+                .thenReturn(List.of(corriente))
+                .thenReturn(List.of());
+
+        assertThat(cuentaService.obtenerCuentaPrincipal(CEDULA).numeroCuenta()).isEqualTo("1002003005");
+        assertThatThrownBy(() -> cuentaService.obtenerCuentaPrincipal(CEDULA))
+                .isInstanceOf(CuentaNoEncontradaException.class);
+    }
+
+    @Test
     void fallaAlListarCuentasSiClienteNoExiste() {
         when(clienteRepository.findByCedulaCliente("1799999999")).thenReturn(Optional.empty());
 

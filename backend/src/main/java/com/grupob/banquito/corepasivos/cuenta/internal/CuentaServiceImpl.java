@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +43,18 @@ public class CuentaServiceImpl implements CuentaService, GestionCuentaService {
         this.cuentaRepository = cuentaRepository;
         this.movimientoRepository = movimientoRepository;
         this.saldoDiarioRepository = saldoDiarioRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenCuenta obtenerCuentaPrincipal(String cedulaCliente) {
+        return buscarCuentasDeCliente(cedulaCliente, true).stream()
+                .min(Comparator.comparing((Cuenta cuenta) -> cuenta.getTipoCuenta() != TipoCuenta.AHORROS)
+                        .thenComparing(Cuenta::getFechaApertura, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Cuenta::getIdCuenta))
+                .map(this::aResumenCuenta)
+                .orElseThrow(() -> new CuentaNoEncontradaException("El cliente " + cedulaCliente.trim()
+                        + " no tiene una cuenta activa."));
     }
 
     @Override
