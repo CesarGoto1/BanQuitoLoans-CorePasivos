@@ -1,6 +1,7 @@
 package com.grupob.banquito.corepasivos.cuenta.internal;
 
 import com.grupob.banquito.corepasivos.cuenta.ClienteNoEncontradoException;
+import com.grupob.banquito.corepasivos.cuenta.CuentaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +16,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class ClientePasivosController {
 
     private final ClienteRepository clientes;
+    private final CuentaService cuentaService;
 
-    public ClientePasivosController(ClienteRepository clientes) {
+    public ClientePasivosController(ClienteRepository clientes, CuentaService cuentaService) {
         this.clientes = clientes;
+        this.cuentaService = cuentaService;
+    }
+
+    @Operation(summary = "Cuenta principal del cliente: la de ahorros activa más antigua (destino del desembolso y del débito)")
+    @GetMapping("/{cedula}/cuenta-principal")
+    public RespuestaCuenta obtenerCuentaPrincipal(@PathVariable String cedula) {
+        return RespuestaCuenta.desde(cuentaService.obtenerCuentaPrincipal(cedula));
     }
 
     @Operation(summary = "Busca un cliente por cédula")

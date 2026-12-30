@@ -1,9 +1,7 @@
 package com.grupob.banquito.corepasivos.cuenta.internal;
 
-import com.grupob.banquito.corepasivos.cuenta.CuentaNoEncontradaException;
 import com.grupob.banquito.corepasivos.cuenta.CuentaService;
 import com.grupob.banquito.corepasivos.cuenta.ResultadoMovimiento;
-import com.grupob.banquito.corepasivos.cuenta.ResumenCuenta;
 import com.grupob.banquito.corepasivos.cuenta.SolicitudCreditoCuenta;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -61,11 +59,7 @@ public class AcreditacionDesembolsoService {
         if (peticion.cuentaDestino() != null && !peticion.cuentaDestino().isBlank()) {
             return peticion.cuentaDestino().trim();
         }
-        return cuentaService.listarCuentasActivasCliente(peticion.cedulaCliente()).stream()
-                .map(ResumenCuenta::numeroCuenta)
-                .findFirst()
-                .orElseThrow(() -> new CuentaNoEncontradaException("El cliente " + peticion.cedulaCliente()
-                        + " no tiene una cuenta activa para acreditar el desembolso."));
+        return cuentaService.obtenerCuentaPrincipal(peticion.cedulaCliente()).numeroCuenta();
     }
 
     private RespuestaAcreditacionDesembolso respuesta(InstruccionAcreditacion instruccion, String numeroCuenta, boolean repetido) {

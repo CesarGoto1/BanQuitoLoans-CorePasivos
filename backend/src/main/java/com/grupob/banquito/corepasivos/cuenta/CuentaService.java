@@ -8,6 +8,8 @@ public interface CuentaService {
 
     List<ResumenCuenta> listarCuentasActivasCliente(String cedulaCliente);
 
+    ResumenCuenta obtenerCuentaPrincipal(String cedulaCliente);
+
     List<ResumenCuenta> listarCuentasCliente(String cedulaCliente, boolean soloActivas);
 
     ResumenCuenta obtenerCuentaPorNumero(String numeroCuenta);
